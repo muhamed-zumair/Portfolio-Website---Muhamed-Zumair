@@ -18,7 +18,7 @@ const About = () => {
         >
           <div className="about-image-wrapper">
             <div className="image-bg-box"></div>
-            <img src="/me.png" alt="Muhamed Zumair" className="about-me-img" />
+            <img src="/me.png" alt="Muhamed Zumair" className="about-me-img" loading="lazy" decoding="async" />
           </div>
         </motion.div>
 

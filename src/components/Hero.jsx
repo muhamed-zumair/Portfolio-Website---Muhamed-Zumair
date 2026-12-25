@@ -1,9 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Download, Github, Linkedin, Instagram } from 'lucide-react'; // Imported new icons
 import './Hero.css';
 
 const Hero = () => {
   const canvasRef = useRef(null);
+  const [isTextHovered, setIsTextHovered] = useState(false);
+  const [isImageHovered, setIsImageHovered] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -77,12 +79,30 @@ const Hero = () => {
       
       <canvas ref={canvasRef} className="particles-canvas"></canvas>
 
-      <div className="hero-text-container">
+      <div className={`hero-text-container ${isTextHovered ? 'is-hovered' : ''}`}>
         <div className="text-wrapper">
           <h2 className="greeting">Hello, I'm</h2>
-          <div className="name-stack">
+          <div
+            className="name-stack"
+            onMouseEnter={() => setIsTextHovered(true)}
+            onMouseLeave={() => setIsTextHovered(false)}
+          >
             <h1 className="name-solid">MUHAMED</h1>
             <h1 className="name-solid">ZUMAIR</h1>
+          </div>
+        </div>
+      </div>
+
+      {/* Outline text layer rendered above the 3D model on hover */}
+      <div
+        className={`hero-text-container hero-text-outline-layer ${isTextHovered ? 'is-hovered' : ''}`}
+        aria-hidden="true"
+      >
+        <div className="text-wrapper">
+          <h2 className="greeting greeting-placeholder">Hello, I'm</h2>
+          <div className="name-stack">
+            <h1 className="name-outline" data-text="MUHAMED">MUHAMED</h1>
+            <h1 className="name-outline" data-text="ZUMAIR">ZUMAIR</h1>
           </div>
         </div>
       </div>
@@ -96,8 +116,22 @@ const Hero = () => {
         </div>
       </div>
 
-      <div className="model-container">
-        <img src="/model.png" alt="3D Character" className="model-img" />
+      <div className={`model-container ${isImageHovered ? 'is-hovered' : ''}`}>
+        <div
+          className="model-hitbox"
+          onMouseEnter={() => setIsImageHovered(true)}
+          onMouseLeave={() => setIsImageHovered(false)}
+        />
+        <img
+          src="/model.webp"
+          alt="3D Character"
+          className="model-img"
+          width="1466"
+          height="2187"
+          fetchPriority="high"
+          loading="eager"
+          decoding="async"
+        />
       </div>
 
       <a 
