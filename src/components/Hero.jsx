@@ -2,11 +2,26 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Download, Github, Linkedin, Instagram } from 'lucide-react'; // Imported new icons
 import './Hero.css';
 
+const createParticle = (width, height) => {
+  const isAccent = Math.random() < 0.35;
+  return {
+    x: Math.random() * width,
+    y: Math.random() * height,
+    size: Math.random() * 2.2 + 1,
+    speedX: (Math.random() - 0.5) * 0.85,
+    speedY: (Math.random() - 0.5) * 0.85,
+    opacity: Math.random() * 0.45 + 0.25,
+    isAccent,
+  };
+};
+
 const Hero = () => {
+  const heroRef = useRef(null);
   const canvasRef = useRef(null);
   const modelVisualRef = useRef(null);
   const leftIrisRef = useRef(null);
   const rightIrisRef = useRef(null);
+  const pointerRef = useRef({ x: -9999, y: -9999, active: false });
   const [isTextHovered, setIsTextHovered] = useState(false);
   const [isImageHovered, setIsImageHovered] = useState(false);
   const [isBlinking, setIsBlinking] = useState(false);
@@ -21,51 +36,77 @@ const Hero = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
     };
-    
+
     setCanvasSize();
     window.addEventListener('resize', setCanvasSize);
 
-    // Particle Configuration
-    const particlesArray = [];
-    // Automatically reduce particles on mobile for better performance and cleaner visuals
-    const numberOfParticles = window.innerWidth < 768 ? 40 : 80; 
-
-    class Particle {
-      constructor() {
-        this.x = Math.random() * canvas.width;
-        this.y = Math.random() * canvas.height;
-        this.size = Math.random() * 3 + 1; 
-        this.speedX = (Math.random() - 0.5) * 1.5; 
-        this.speedY = (Math.random() - 0.5) * 1.5; 
-        this.opacity = Math.random() * 0.5 + 0.2; 
-      }
-
-      update() {
-        this.x += this.speedX;
-        this.y += this.speedY;
-
-        if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
-        if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
-      }
-
-      draw() {
-        ctx.fillStyle = `rgba(255, 0, 0, ${this.opacity})`; 
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    for (let i = 0; i < numberOfParticles; i++) {
-      particlesArray.push(new Particle());
-    }
+    // Constellation particle network
+    const isMobile = window.innerWidth < 768;
+    const numberOfParticles = isMobile ? 34 : 68;
+    const connectionDistance = isMobile ? 110 : 145;
+    const pointerDistance = 175;
+    const particlesArray = Array.from({ length: numberOfParticles }, () =>
+      createParticle(canvas.width, canvas.height)
+    );
 
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      
+      const pointer = pointerRef.current;
+
       for (let i = 0; i < particlesArray.length; i++) {
-        particlesArray[i].update();
-        particlesArray[i].draw();
+        const p = particlesArray[i];
+        p.x += p.speedX;
+        p.y += p.speedY;
+
+        if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+
+        // Draw subtle constellation lines between nearby nodes
+        for (let j = i + 1; j < particlesArray.length; j++) {
+          const other = particlesArray[j];
+          const dx = p.x - other.x;
+          const dy = p.y - other.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < connectionDistance) {
+            const alpha = (1 - dist / connectionDistance) * 0.16;
+            ctx.strokeStyle =
+              p.isAccent || other.isAccent
+                ? `rgba(255, 51, 51, ${alpha * 0.85})`
+                : `rgba(198, 206, 240, ${alpha})`;
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(other.x, other.y);
+            ctx.stroke();
+          }
+        }
+
+        // Interactive cursor constellation tether
+        if (pointer.active) {
+          const pdx = p.x - pointer.x;
+          const pdy = p.y - pointer.y;
+          const pdist = Math.hypot(pdx, pdy);
+          if (pdist < pointerDistance) {
+            const pAlpha = (1 - pdist / pointerDistance) * 0.32;
+            ctx.strokeStyle = p.isAccent
+              ? `rgba(255, 51, 51, ${pAlpha})`
+              : `rgba(198, 206, 240, ${pAlpha})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.stroke();
+          }
+        }
+
+        // Draw glowing node
+        ctx.fillStyle = p.isAccent
+          ? `rgba(255, 51, 51, ${p.opacity})`
+          : `rgba(198, 206, 240, ${p.opacity * 0.85})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
       }
       animationFrameId = requestAnimationFrame(animate);
     };
@@ -78,13 +119,23 @@ const Hero = () => {
     };
   }, []);
 
-  // Smooth cursor-tracking eye movement
+  // Smooth cursor-tracking eye movement + interactive background spotlight
   useEffect(() => {
     const target = { x: 0, y: 0 };
     const current = { x: 0, y: 0 };
     let rafId;
 
     const handlePointerMove = (e) => {
+      pointerRef.current.x = e.clientX;
+      pointerRef.current.y = e.clientY;
+      pointerRef.current.active = true;
+
+      if (heroRef.current) {
+        const heroRect = heroRef.current.getBoundingClientRect();
+        heroRef.current.style.setProperty('--mx', `${e.clientX - heroRect.left}px`);
+        heroRef.current.style.setProperty('--my', `${e.clientY - heroRect.top}px`);
+      }
+
       const visual = modelVisualRef.current;
       if (!visual) return;
 
@@ -108,6 +159,7 @@ const Hero = () => {
     };
 
     const handlePointerLeave = () => {
+      pointerRef.current.active = false;
       target.x = 0;
       target.y = 0;
     };
@@ -176,9 +228,30 @@ const Hero = () => {
   }, []);
 
   return (
-    <main className="hero-section" id="home">
-      
+    <main className="hero-section" id="home" ref={heroRef}>
+      {/* Developer Blueprint Grid, Ambient Studio Glows & Cursor Spotlight */}
+      <div className="hero-bg-grid" aria-hidden="true" />
+      <div className="hero-bg-orbs" aria-hidden="true">
+        <span className="hero-orb hero-orb-primary" />
+        <span className="hero-orb hero-orb-accent" />
+      </div>
+      <div className="hero-bg-spotlight" aria-hidden="true" />
+
+      {/* Subtle Floating Code Syntax Watermarks */}
+      <div className="hero-code-decor" aria-hidden="true">
+        <span className="code-glyph glyph-1">&lt;/&gt;</span>
+        <span className="code-glyph glyph-2">{'{ }'}</span>
+        <span className="code-glyph glyph-3">=&gt;</span>
+        <span className="code-glyph glyph-4">const dev = true;</span>
+      </div>
+
       <canvas ref={canvasRef} className="particles-canvas"></canvas>
+
+      {/* Availability Status Badge */}
+      <div className="hero-status-pill" aria-label="Available for projects">
+        <span className="status-dot" />
+        <span>AVAILABLE FOR PROJECTS</span>
+      </div>
 
       <div className={`hero-text-container ${isTextHovered ? 'is-hovered' : ''}`}>
         <div className="text-wrapper">
