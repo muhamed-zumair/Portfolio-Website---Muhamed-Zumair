@@ -19,9 +19,10 @@
 body {
   background-color: var(--bg-black);
   font-family: var(--font-main);
-  overflow-x: hidden; /* Only hide horizontal scroll, allow vertical! */
+  overflow-x: clip; /* Prevents horizontal overflow without breaking position: sticky */
 }
 /* ... existing contents of index.css ... */
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }

@@ -18,7 +18,7 @@ const Navbar = () => {
   const closeMenu = () => setIsMobileMenuOpen(false);
 
   return (
-    <nav className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
+    <nav className={`navbar ${isScrolled ? 'scrolled' : ''} ${isMobileMenuOpen ? 'menu-open' : ''}`}>
       {/* Desktop Left Links */}
       <div className="nav-links desktop-only">
         <a href="#home">Home</a>

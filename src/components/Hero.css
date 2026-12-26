@@ -282,80 +282,215 @@
 
 /* --- TABLET RESPONSIVE FIXES --- */
 @media (max-width: 1024px) {
-  .designer-label-container {
-    bottom: auto; 
-    top: 10vh; 
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    font-size: 3rem; 
-    z-index: 30; 
+  .greeting {
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    margin-left: 5%;
+    margin-bottom: -0.5rem;
   }
-  
-  .cube-face {
-    justify-content: center; 
+
+  .name-solid,
+  .name-outline {
+    font-size: clamp(4.2rem, 12.5vw, 8rem);
+  }
+
+  .model-container {
+    height: 76dvh;
+    bottom: -4%;
+  }
+
+  .designer-label-container {
+    bottom: 10dvh;
+    top: auto;
+    right: 6%;
+    left: auto;
+    transform: none;
+    font-size: clamp(1.8rem, 3.8vw, 2.8rem);
+    z-index: 30;
+  }
+
+  .download-btn {
+    bottom: 10dvh;
+    left: 6%;
+    padding: 0.9rem 1.35rem;
   }
 }
 
 /* --- MOBILE RESPONSIVE FIXES --- */
 @media (max-width: 768px) {
+  .hero-section::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 36dvh;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.92) 0%,
+      rgba(0, 0, 0, 0.55) 55%,
+      transparent 100%
+    );
+    z-index: 22;
+    pointer-events: none;
+  }
+
   .hero-text-container {
     padding: 0 1rem;
-    top: 38%; 
-    margin-top: 0; 
+    top: 34%;
+    margin-top: 0;
   }
   
   .greeting {
-    font-size: clamp(1.5rem, 5vw, 2rem);
+    font-size: clamp(1.2rem, 4.5vw, 1.75rem);
     margin-left: 0;
     align-self: center;
-    margin-bottom: 0.5rem; 
+    margin-bottom: 0.25rem;
   }
   
   .name-solid,
   .name-outline {
-    font-size: clamp(3rem, 14vw, 5.5rem); 
+    font-size: clamp(2.5rem, 13.5vw, 5rem);
+    letter-spacing: -1px;
+  }
+
+  .name-outline {
+    -webkit-text-stroke: 1.5px rgba(229, 225, 216, 0.45);
+  }
+
+  .name-outline::after {
+    -webkit-text-stroke: 2px #ffffff;
   }
   
   .designer-label-container {
-    top: 15vh; 
-    font-size: 2.3rem; 
+    top: auto;
+    bottom: 18dvh;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    font-size: clamp(1.5rem, 6.2vw, 2.2rem);
+    z-index: 30;
+  }
+
+  .cube-face {
+    justify-content: center;
+    letter-spacing: -1px;
+    text-shadow: 0px 8px 20px rgba(0, 0, 0, 0.85);
   }
   
   .download-btn {
-    bottom: 9vh; /* Pushed up slightly to make room for social icons */
-    left: 50%; 
+    bottom: 9.5dvh;
+    left: 50%;
     transform: translateX(-50%);
-    width: 85%; 
-    max-width: 320px;
-    justify-content: center; 
-    
-    background-color: rgba(30, 34, 53, 0.85); 
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    width: min(85%, 300px);
+    padding: 0.9rem 1.4rem;
+    border-radius: 10px;
+    justify-content: center;
+    background-color: rgba(26, 29, 45, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(198, 206, 240, 0.2);
+    box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.5);
   }
   
   .download-btn:hover {
-    transform: translateX(-50%) translateY(-2px); 
+    transform: translateX(-50%) translateY(-2px);
   }
 
   /* Morph Social Panel to Horizontal Bottom Bar on Mobile */
   .social-panel {
     top: auto;
-    bottom: 3vh; /* Places it directly under the download button */
+    bottom: 3dvh;
     right: 50%;
     transform: translateX(50%);
     flex-direction: row;
     gap: 2rem;
   }
+
+  .social-icon {
+    opacity: 0.85;
+  }
   
   .social-icon:hover {
-    transform: translateY(-4px) scale(1.1); /* Pop-up effect instead of left on mobile */
+    transform: translateY(-4px) scale(1.1);
   }
   
   .model-container {
-    height: 55vh; 
+    height: 62dvh;
     bottom: 0;
+  }
+}
+
+/* --- SMALL MOBILE SCREENS --- */
+@media (max-width: 480px) {
+  .hero-text-container {
+    top: 32%;
+  }
+
+  .name-solid,
+  .name-outline {
+    font-size: clamp(2.25rem, 13vw, 3.6rem);
+  }
+
+  .model-container {
+    height: 58dvh;
+    bottom: 0;
+  }
+
+  .designer-label-container {
+    bottom: 17.5dvh;
+    font-size: clamp(1.35rem, 6vw, 1.85rem);
+  }
+
+  .download-btn {
+    bottom: 9dvh;
+    padding: 0.8rem 1.25rem;
+    font-size: 0.92rem;
+  }
+}
+
+/* --- SHORT / LANDSCAPE MOBILE VIEWPORTS --- */
+@media (max-height: 580px) and (max-width: 900px) {
+  .hero-text-container {
+    top: 42%;
+  }
+
+  .name-solid,
+  .name-outline {
+    font-size: clamp(2rem, 10vh, 4rem);
+  }
+
+  .model-container {
+    height: 76dvh;
+    bottom: -4%;
+  }
+
+  .designer-label-container {
+    bottom: 12dvh;
+    left: auto;
+    right: 6%;
+    transform: none;
+    font-size: 1.5rem;
+  }
+
+  .download-btn {
+    bottom: 10dvh;
+    left: 6%;
+    transform: none;
+    width: auto;
+    padding: 0.65rem 1.1rem;
+    font-size: 0.85rem;
+  }
+
+  .download-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .social-panel {
+    top: 50%;
+    bottom: auto;
+    right: 3%;
+    transform: translateY(-50%);
+    flex-direction: column;
+    gap: 1rem;
   }
 }

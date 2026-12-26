@@ -75,7 +75,7 @@ const Hero = () => {
   }, []);
 
   return (
-    <main className="hero-section">
+    <main className="hero-section" id="home">
       
       <canvas ref={canvasRef} className="particles-canvas"></canvas>
 
